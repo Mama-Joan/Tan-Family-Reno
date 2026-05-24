@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭装修计划 / Family Reno Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root{--sand:#F5F0E8;--sand-dark:#E8E0D0;--ink:#1C1917;--ink-light:#57534E;--ink-muted:#A8A29E;--accent:#B45309;--accent-light:#FEF3C7;--accent-mid:#D97706;--green:#15803D;--green-light:#DCFCE7;--red:#B91C1C;--red-light:#FEE2E2;--blue:#1D4ED8;--blue-light:#DBEAFE;--purple:#7C3AED;--purple-light:#EDE9FE;--card-bg:#FFF;--border:#E7E5E4;--radius:12px;--radius-sm:8px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.6;}
+.header{background:var(--ink);color:white;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15);}
+.logo{font-family:'DM Serif Display',serif;font-size:1.3rem;letter-spacing:-.02em;}
+.sub{font-size:11px;color:rgba(255,255,255,.4);font-weight:300;}
+.hdr-right{display:flex;align-items:center;gap:.75rem;}
+.lang-toggle{display:flex;background:rgba(255,255,255,.1);border-radius:100px;padding:3px;gap:2px;}
+.lang-btn{padding:4px 12px;border-radius:100px;border:none;cursor:pointer;font-size:12px;font-weight:500;background:transparent;color:rgba(255,255,255,.6);transition:all .2s;font-family:'DM Sans',sans-serif;}
+.lang-btn.active{background:white;color:var(--ink);}
+.sync-btn{padding:5px 13px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);cursor:pointer;font-size:12px;font-weight:500;color:rgba(255,255,255,.75);font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .2s;}
+.sync-btn:hover{background:rgba(255,255,255,.15);}
+.nav{background:var(--card-bg);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{padding:.75rem 1.1rem;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink-light);border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.nav-btn:hover{color:var(--ink);}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500;}
+.content{max-width:1080px;margin:0 auto;padding:1.5rem;}
+.section{display:none;}.section.active{display:block;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.sec-title{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--ink);letter-spacing:-.02em;}
+.card{background:var(--card-bg);border-radius:var(--radius);border:1px solid var(--border);padding:1.25rem;margin-bottom:1rem;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem;}
+.card-title{font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+[contenteditable]{outline:none;border-radius:3px;cursor:text;min-width:20px;display:inline-block;}
+[contenteditable]:hover{background:var(--sand);}
+[contenteditable]:focus{background:var(--accent-light);outline:1px solid var(--accent-mid);}
+input.ce{border:none;background:transparent;font-family:'DM Sans',sans-serif;outline:none;width:100%;padding:2px 5px;border-radius:3px;font-size:inherit;color:inherit;}
+input.ce:hover{background:var(--sand);}
+input.ce:focus{background:var(--accent-light);outline:1px solid var(--accent-mid);}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:500;white-space:nowrap;}
+.bg{background:var(--green-light);color:var(--green);}.ba{background:var(--accent-light);color:var(--accent);}.br{background:var(--red-light);color:var(--red);}.bb{background:var(--blue-light);color:var(--blue);}.bp{background:var(--purple-light);color:var(--purple);}
+.add-btn{display:flex;align-items:center;gap:5px;padding:4px 11px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);background:transparent;cursor:pointer;font-size:12px;color:var(--ink-muted);transition:all .15s;font-family:'DM Sans',sans-serif;}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+.del-btn{opacity:0;border:none;background:none;cursor:pointer;color:var(--ink-muted);padding:2px 4px;border-radius:3px;font-size:13px;flex-shrink:0;transition:all .15s;}
+.del-btn:hover{color:var(--red);background:var(--red-light);}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+/* Timeline */
+.tl-table{width:100%;border-collapse:collapse;font-size:13px;}
+.tl-table th{background:var(--sand-dark);padding:7px 10px;font-size:11px;font-weight:600;color:var(--ink-light);text-align:left;border:1px solid var(--border);}
+.tl-table td{padding:6px 10px;border:1px solid var(--border);vertical-align:middle;}
+.tl-table tr:hover td{background:var(--sand);}
+select.ssel{border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;outline:none;padding:2px 6px;border-radius:3px;}
+/* Data tables (shopping & storage) */
+.dt{width:100%;border-collapse:collapse;font-size:13px;}
+.dt th{background:var(--sand-dark);padding:7px 10px;font-size:11px;font-weight:600;color:var(--ink-light);text-align:left;border:1px solid var(--border);white-space:nowrap;}
+.dt td{padding:6px 9px;border:1px solid var(--border);vertical-align:middle;}
+.dt tbody tr:hover td{background:var(--sand);}
+/* Compare */
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.cmp-table th{background:var(--sand-dark);padding:8px 11px;font-size:12px;font-weight:600;color:var(--ink-light);border:1px solid var(--border);position:relative;}
+.cmp-table td{padding:7px 11px;border:1px solid var(--border);vertical-align:top;}
+.cmp-table tr:hover td{background:var(--sand);}
+.cmp-hl{background:var(--accent-light)!important;}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;}
+.modal{background:white;border-radius:var(--radius);padding:1.5rem;max-width:540px;width:92%;box-shadow:0 8px 30px rgba(0,0,0,.15);}
+.modal h3{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:.6rem;}
+.modal p{font-size:13px;color:var(--ink-light);line-height:1.7;margin-bottom:.5rem;}
+.modal input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;margin:.4rem 0;}
+.modal input:focus{border-color:var(--accent);}
+.mono{font-family:monospace;font-size:11px;background:var(--sand);padding:8px 10px;border-radius:5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;color:var(--ink-light);margin:.4rem 0;max-height:200px;overflow-y:auto;}
+.btn-row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.875rem;}
+.btn{padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all .15s;}
+.btn-p{background:var(--ink);color:white;border-color:var(--ink);}.btn-p:hover{background:#333;}
+.btn-g{background:transparent;color:var(--ink-light);}.btn-g:hover{background:var(--sand);}
+/* Notices */
+.save-notice{position:fixed;bottom:1.25rem;right:1.25rem;background:var(--green);color:white;padding:8px 18px;border-radius:100px;font-size:12px;font-weight:500;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;z-index:200;display:flex;align-items:center;gap:6px;}
+.save-notice.show{opacity:1;transform:translateY(0);}
+@media(max-width:660px){.content{padding:1rem;}.sec-hdr{flex-wrap:wrap;gap:.5rem;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">🏠 <span class="t" data-en="Family Reno Planner" data-zh="家庭装修计划"></span></div>
+    <div class="sub" id="sync-status"><span class="t" data-en="All edits auto-saved locally" data-zh="所有编辑已自动保存"></span></div>
+  </div>
+  <div class="hdr-right">
+    <button class="sync-btn" id="sync-btn" onclick="openModal()"><i class="ti ti-table"></i> <span id="sync-label" class="t" data-en="Connect Google Sheets" data-zh="连接 Google 表格"></span></button>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('zh')">中文</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('timeline',this)"><i class="ti ti-calendar"></i> <span class="t" data-en="Timeline" data-zh="时间表"></span></button>
+  <button class="nav-btn" onclick="showTab('storage',this)"><i class="ti ti-box"></i> <span class="t" data-en="Storage Plan" data-zh="收纳计划"></span></button>
+  <button class="nav-btn" onclick="showTab('shopping',this)"><i class="ti ti-shopping-cart"></i> <span class="t" data-en="Shopping List" data-zh="购物清单"></span></button>
+  <button class="nav-btn" onclick="showTab('compare',this)"><i class="ti ti-arrows-diff"></i> <span class="t" data-en="List Comparisons" data-zh="对比列表"></span></button>
+</nav>
+
+<div class="content">
+
+<!-- TIMELINE -->
+<div id="s-timeline" class="section active">
+  <div class="sec-hdr">
+    <h1 class="sec-title"><span class="t" data-en="Renovation Timeline" data-zh="装修时间表"></span></h1>
+    <div class="pill-row">
+      <span class="badge bb" id="tl-pend">—</span>
+      <span class="badge bg" id="tl-done">—</span>
+      <button class="add-btn" onclick="addPhase()"><i class="ti ti-plus"></i> <span class="t" data-en="Add phase" data-zh="添加阶段"></span></button>
+    </div>
+  </div>
+  <div id="timeline-body"></div>
+</div>
+
+<!-- STORAGE -->
+<div id="s-storage" class="section">
+  <div class="sec-hdr">
+    <h1 class="sec-title"><span class="t" data-en="Storage Plan" data-zh="收纳计划"></span></h1>
+    <button class="add-btn" onclick="addStorTable()"><i class="ti ti-plus"></i> <span class="t" data-en="Add table" data-zh="添加表格"></span></button>
+  </div>
+  <div id="storage-body"></div>
+</div>
+
+<!-- SHOPPING -->
+<div id="s-shopping" class="section">
+  <div class="sec-hdr">
+    <h1 class="sec-title"><span class="t" data-en="Shopping List" data-zh="购物清单"></span></h1>
+    <button class="add-btn" onclick="addShopCat()"><i class="ti ti-plus"></i> <span class="t" data-en="Add category" data-zh="添加分类"></span></button>
+  </div>
+  <div id="shopping-body"></div>
+</div>
+
+<!-- COMPARISONS -->
+<div id="s-compare" class="section">
+  <div class="sec-hdr">
+    <h1 class="sec-title"><span class="t" data-en="List Comparisons" data-zh="对比列表"></span></h1>
+    <button class="add-btn" onclick="addCmpTable()"><i class="ti ti-plus"></i> <span class="t" data-en="Add comparison table" data-zh="添加对比表"></span></button>
+  </div>
+  <div id="compare-body"></div>
+</div>
+
+</div>
+
+<div class="save-notice" id="save-notice"><i class="ti ti-check"></i> <span id="notice-text">Saved</span></div>
+
+<!-- Google Sheets Modal -->
+<div class="modal-overlay" id="sheets-modal" style="display:none">
+  <div class="modal">
+    <h3><span class="t" data-en="Connect Google Sheets" data-zh="连接 Google Sheets"></span></h3>
+    <p class="t" data-en="Sync all data with Google Sheets so every family member sees live updates. Uses a free Apps Script web app as the bridge — no server needed." data-zh="将所有数据与 Google Sheets 同步，所有家庭成员可看到实时更新。通过免费的 Apps Script 作为桥接，无需服务器。"></p>
+    <p style="font-size:12px;font-weight:600;color:var(--ink);" class="t" data-en="Step 1 — In your Google Sheet, go to Extensions → Apps Script → paste this → Deploy as Web App (access: Anyone):" data-zh="第一步 — 在 Google 表格中，进入「扩展程序 → Apps Script」，粘贴以下代码，部署为「网页应用」（访问权限：所有人）："></p>
+    <div class="mono" id="script-code"></div>
+    <button class="btn btn-g" style="font-size:11px;padding:4px 10px;margin-bottom:.5rem;" onclick="copyScript()"><i class="ti ti-copy"></i> <span class="t" data-en="Copy script" data-zh="复制脚本"></span></button>
+    <p style="font-size:12px;font-weight:600;color:var(--ink);" class="t" data-en="Step 2 — Paste the deployed Web App URL below:" data-zh="第二步 — 将已部署的网页应用 URL 粘贴到下方："></p>
+    <input type="url" id="sheet-url-inp" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="closeModal()"><span class="t" data-en="Cancel" data-zh="取消"></span></button>
+      <button class="btn btn-p" onclick="saveSheetUrl()"><span class="t" data-en="Save &amp; Sync" data-zh="保存并同步"></span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── i18n ─────────────────────────────────────────────────────────────────
+const ZH={
+  'Done':'已完成','In Progress':'进行中','Pending':'待开始','Delayed':'已延迟',
+  'New Phase':'新阶段','New Task':'新任务','New Category':'新分类',
+  'New Table':'新表格','Feature':'功能','Option 1':'选项 1','Option 2':'选项 2','Notes':'备注',
+  'Saved':'已保存','Synced':'已同步','Sync failed':'同步失败',
+  'placed':'已放置','items':'项','done':'已完成','pending':'待完成',
+  'Add row':'添加行','Add column':'添加列',
+  'Item':'物品','Qty':'数量','Current Location':'当前位置','New Location':'新位置',
+  'Task':'任务','Start':'开始','End':'结束','Status':'状态','Owner':'负责人',
+  'Unit Price (S$)':'单价 (S$)','Subtotal':'小计','Comments':'备注',
+  'Grand Total':'合计',
+};
+let lang='en';
+const T=(k)=>lang==='zh'&&ZH[k]?ZH[k]:k;
+function setLang(l){
+  lang=l;
+  D.lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim()===(l==='en'?'EN':'中文')));
+  applyT();
+  renderAll();
+  save();
+}
+function applyT(){
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    el.textContent=el.getAttribute('data-'+lang)||el.getAttribute('data-en');
+  });
+}
+
+// ── Data ─────────────────────────────────────────────────────────────────
+const DEF={
+  lang:'en',sheetsUrl:'',
+  timeline:[
+    {id:'p1',phase:'Planning & Design',dates:'Sep – Oct 2022',rows:[
+      {task:'Confirm ID',start:'16 Sep',end:'26 Sep',status:'Done',owner:'Ash & Joan'},
+      {task:'Planning & Discussion Round 1',start:'26 Sep',end:'29 Sep',status:'Done',owner:'All'},
+      {task:'3D Render Review',start:'29 Sep',end:'5 Oct',status:'Done',owner:'All'},
+      {task:'On-Site Visit & Measurements',start:'26 Oct',end:'31 Oct',status:'Done',owner:'Ash'},
+      {task:'Storage Plan Discussion',start:'31 Oct',end:'3 Nov',status:'Done',owner:'Joan'},
+      {task:'Confirm all Reno Plans',start:'3 Nov',end:'9 Nov',status:'Done',owner:'All'},
+    ]},
+    {id:'p2',phase:'Pre-Renovation',dates:'Nov 2022',rows:[
+      {task:'Carpentry fabrication',start:'15 Oct',end:'26 Nov',status:'In Progress',owner:'ID'},
+      {task:'Condo keys collection',start:'9 Nov',end:'9 Nov',status:'Done',owner:'Ash'},
+      {task:'MCST Deposit & Pre-inspection',start:'11 Nov',end:'14 Nov',status:'Done',owner:'Ash'},
+      {task:'Pre-Inspection Appointment',start:'14 Nov',end:'14 Nov',status:'Pending',owner:'Ash'},
+    ]},
+    {id:'p3',phase:'Renovation Works',dates:'Nov – Dec 2022',rows:[
+      {task:'Hacking & Demolition',start:'19 Nov',end:'21 Nov',status:'Pending',owner:'ID'},
+      {task:'Plumbing & Electrical',start:'24 Nov',end:'26 Nov',status:'Pending',owner:'ID'},
+      {task:'Carpentry Installation',start:'26 Nov',end:'1 Dec',status:'Pending',owner:'ID'},
+      {task:'Appliances Installation',start:'1 Dec',end:'4 Dec',status:'Pending',owner:'Ash'},
+      {task:'Lights & Fans',start:'4 Dec',end:'7 Dec',status:'Pending',owner:'ID'},
+      {task:'Paint Job',start:'7 Dec',end:'10 Dec',status:'Pending',owner:'ID'},
+      {task:'Invisible Grille Installation',start:'10 Dec',end:'12 Dec',status:'Pending',owner:'ID'},
+      {task:'Zip Track Installation',start:'12 Dec',end:'14 Dec',status:'Pending',owner:'ID'},
+    ]},
+    {id:'p4',phase:'Completion & Move-in',dates:'Dec 2022',rows:[
+      {task:'Cleaning & Chemical Wash',start:'14 Dec',end:'16 Dec',status:'Pending',owner:'ID'},
+      {task:'Floor Polishing',start:'16 Dec',end:'18 Dec',status:'Pending',owner:'ID'},
+      {task:'Reno Handover',start:'18 Dec',end:'20 Dec',status:'Pending',owner:'All'},
+      {task:'Rectify Items',start:'20 Dec',end:'25 Dec',status:'Pending',owner:'All'},
+      {task:'Soft Move 1 & 2',start:'27 Dec',end:'28 Dec',status:'Pending',owner:'All'},
+      {task:'Move-in Date',start:'29 Dec',end:'29 Dec',status:'Pending',owner:'All'},
+    ]},
+  ],
+  storage:[
+    {id:'s1',area:'Kitchen – General',rows:[
+      {item:'Ziplock / Plastic Bags',qty:'',cur:'Wet Kitchen – Enclosed Shelf',nw:''},
+      {item:'Undersink Rags / Sponges',qty:'',cur:'Wet Kitchen – Undersink',nw:''},
+      {item:'Tea Ceremony Pots & Cups',qty:'',cur:'Dry Kitchen – Enclosed Shelf',nw:''},
+      {item:'Espresso Cups / Saucers',qty:'',cur:'Dry Kitchen – Enclosed Shelf',nw:''},
+    ]},
+    {id:'s2',area:'Crockery',rows:[
+      {item:'Chopping Boards',qty:'3',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Knives',qty:'5',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Scissors',qty:'2',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Ladles',qty:'Multiple',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Tongs',qty:'2',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Colander',qty:'2',cur:'',nw:'Wet Kitchen – Storage'},
+      {item:'Water Bottles',qty:'Multiple',cur:'',nw:'Dry Kitchen: Island Table'},
+      {item:'Food Storage Boxes',qty:'Multiple',cur:'',nw:'Dry Kitchen: Island Table'},
+      {item:'Plates / Bowls / Saucers',qty:'Multiple',cur:'',nw:'Dry Kitchen: Island Table'},
+    ]},
+    {id:'s3',area:'Pantry',rows:[
+      {item:'Kids Snacks',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Pasta / Mian Xian',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Cereal Bags',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Bread',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Jams / Butters',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Baby Milk Powder',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Honey',qty:'',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Flour (Various)',qty:'5 bags',cur:'',nw:'Dry Kitchen – Blum System'},
+      {item:'Canned Food',qty:'',cur:'',nw:'Dry Kitchen – Shelf'},
+      {item:'Perishables (Potatoes, Onions)',qty:'',cur:'',nw:'Wet Kitchen – TBC'},
+      {item:'Condiments',qty:'',cur:'',nw:'Wet Kitchen – TBC'},
+      {item:'Oil (Various)',qty:'',cur:'',nw:'Wet Kitchen – TBC'},
+    ]},
+    {id:'s4',area:'Laundry / Store',rows:[
+      {item:'Washer',qty:'1',cur:'Old Home',nw:'Yard / Guest Room'},
+      {item:'Dryer',qty:'1',cur:'Old Home',nw:'Yard / Guest Room'},
+      {item:'Ironing Board',qty:'1',cur:'Old Home',nw:'Guest Room'},
+      {item:'Detergent + Bleach',qty:'3 bottles',cur:'Old Home',nw:'Movable Trolley'},
+      {item:'Cleaning Supplies',qty:'5 bottles',cur:'Old Home',nw:'Movable Trolley'},
+      {item:'Broom',qty:'1',cur:'Old Home',nw:'Guest Room'},
+      {item:'Mop',qty:'2',cur:'Old Home',nw:'Guest Room'},
+      {item:'Dyson Vacuum',qty:'1',cur:'Old Home',nw:'Guest Room'},
+    ]},
+    {id:'s5',area:'Storeroom',rows:[
+      {item:'Luggages',qty:'2',cur:'Old Home',nw:'Storeroom'},
+      {item:'Lego Boxes (Big)',qty:'20',cur:'Old Home',nw:'Storeroom'},
+      {item:'Lego Boxes (Medium)',qty:'20',cur:'Old Home',nw:'Storeroom'},
+      {item:'Lego Boxes (Small)',qty:'20',cur:'Old Home',nw:'Storeroom'},
+      {item:'Handyman / DIY Tools',qty:'',cur:'Old Home',nw:'Storeroom'},
+      {item:'Xmas Decorations',qty:'',cur:'Old Home',nw:'Storeroom'},
+    ]},
+    {id:'s6',area:'Supplies',rows:[
+      {item:'Toilet Rolls',qty:'',cur:'',nw:'Guest Room Shelf'},
+      {item:'Tissue Boxes',qty:'',cur:'',nw:'Guest Room Shelf'},
+      {item:'Shampoo / Body Wash',qty:'',cur:'',nw:'Guest Room Shelf'},
+      {item:'Baby Wash / Moisturiser',qty:'',cur:'',nw:'Guest Room Shelf'},
+      {item:'Wet Tissues',qty:'',cur:'',nw:'Guest Room Shelf'},
+    ]},
+    {id:'s7',area:'',rows:[]},
+    {id:'s8',area:'',rows:[]},
+    {id:'s9',area:'',rows:[]},
+  ],
+  shopping:[
+    {id:'sh1',cat:'Bathroom',rows:[
+      {name:'Water Heater',qty:'1',price:'',paid:'',note:''},
+      {name:'Shower Head / Rain Shower',qty:'2',price:'',paid:'',note:''},
+    ]},
+    {id:'sh2',cat:'Kitchen Appliances',rows:[
+      {name:'Hob',qty:'1',price:'',paid:'',note:''},
+      {name:'Hood',qty:'1',price:'',paid:'',note:''},
+      {name:'Sink',qty:'1',price:'',paid:'',note:''},
+      {name:'Kitchen Tap',qty:'1',price:'',paid:'',note:''},
+      {name:'Water Dispenser',qty:'1',price:'',paid:'',note:'See comparisons tab'},
+      {name:'Dishwasher',qty:'1',price:'',paid:'',note:''},
+      {name:'Fridge',qty:'1',price:'',paid:'',note:''},
+      {name:'Rice Cooker',qty:'1',price:'',paid:'',note:''},
+      {name:'Airfryer',qty:'1',price:'',paid:'',note:''},
+      {name:'Oven',qty:'1',price:'',paid:'',note:''},
+    ]},
+    {id:'sh3',cat:'Lights (Sol Luminiare)',rows:[
+      {name:'Main Lights – TBC',qty:'',price:'',paid:'',note:''},
+    ]},
+    {id:'sh4',cat:'Fans',rows:[
+      {name:'Master Bedroom Fan',qty:'1',price:'',paid:'',note:''},
+      {name:"Jude's Bedroom Fan",qty:'1',price:'',paid:'',note:''},
+      {name:'Joan & Lynn Room Fan',qty:'1',price:'',paid:'',note:''},
+      {name:'Kitchen Fan',qty:'1',price:'',paid:'',note:''},
+    ]},
+    {id:'sh5',cat:'Grilles & Blinds',rows:[
+      {name:'Invisible Grilles',qty:'1 set',price:'',paid:'',note:''},
+      {name:'Zip Track Blinds',qty:'1 set',price:'',paid:'',note:''},
+      {name:'Room Blinds',qty:'4',price:'',paid:'',note:''},
+    ]},
+    {id:'sh6',cat:'Laundry',rows:[
+      {name:'Washer (New)',qty:'1',price:'',paid:'',note:''},
+      {name:'Dryer (New)',qty:'1',price:'',paid:'',note:''},
+    ]},
+  ],
+  compare:[
+    {id:'c1',title:'Water Dispenser',hlCol:6,
+     cols:['Model','Size (L×W×D)','Country','UV Steriliser','Temp Modes','Warranty','Price (S$)','Filter/yr','Notes'],
+     rows:[
+      ['Sterra S','509×182×403mm','Korea','No (self-cleaning)','4°C – 87°C','1yr + 3yr touch/leaks','$1,699','$160','Free delivery & install. 2yr filters free. Lifetime warranty via social post.'],
+      ['Cuckoo Prince Top Lite','468×170×408mm','Korea','No','40–80°C','1 year','$2,499','—',''],
+      ['STAR','442×150×406mm','Korea','Yes','5 fixed temps','1 year','$1,899','$160','Price incl. 2yr filter set.'],
+      ['Wells Tankless UV+','495×190×430mm','—','Yes','6–80°C','—','$2,180','$250',''],
+    ]},
+    {id:'c2',title:'Laminate Options',hlCol:null,
+     cols:['#','Name','Tone','Finish','Best For'],
+     rows:[
+      ['1','Marrone Rovere Rapallo','Dark Walnut','Wood','Cabinets, Flooring'],
+      ['2','Sbiadito Rovere Rapallo','Light Oak','Wood','Cabinets, Flooring'],
+      ['3','Ibiza Nogal','Mid Walnut','Wood','Cabinets'],
+      ['4','Costa Nogal','Dark Walnut','Wood','Cabinets'],
+      ['5','Weathered Eames Teak','Greyed Teak','Wood','Flooring'],
+      ['6','Natural Eames Teak','Natural Teak','Wood','Flooring'],
+      ['7','Canyon Avant Oak','Sandy Oak','Wood','Cabinets, Flooring'],
+    ]},
+    {id:'c3',title:'New Comparison (click title to rename)',hlCol:null,
+     cols:['Feature','Option 1','Option 2','Notes'],
+     rows:[['','','',''],['','','','']]},
+  ],
+};
+let D={};
+function ld(){try{const s=localStorage.getItem('renov4');D=s?JSON.parse(s):JSON.parse(JSON.stringify(DEF));}catch(e){D=JSON.parse(JSON.stringify(DEF));}}
+let _st;
+function save(){
+  clearTimeout(_st);
+  _st=setTimeout(()=>{
+    localStorage.setItem('renov4',JSON.stringify(D));
+    notice(T('Saved'));
+    if(D.sheetsUrl) pushSheets();
+  },400);
+}
+function notice(msg){
+  const n=document.getElementById('save-notice');
+  document.getElementById('notice-text').textContent=msg;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),1900);
+}
+function uid(){return 'i'+Math.random().toString(36).slice(2,8);}
+function h(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Timeline ─────────────────────────────────────────────────────────────
+const SC={'Done':'bg','In Progress':'ba','Pending':'bb','Delayed':'br'};
+function renderTimeline(){
+  const body=document.getElementById('timeline-body');
+  body.innerHTML='';
+  let td=0,tp=0;
+  D.timeline.forEach((ph,pi)=>{
+    const done=ph.rows.filter(r=>r.status==='Done').length;
+    td+=done; tp+=(ph.rows.length-done);
+    const card=el('div','card',`
+    <div class="card-hdr">
+      <div class="card-title">
+        <i class="ti ti-flag-2" style="color:var(--accent)"></i>
+        <span contenteditable="true" onblur="D.timeline[${pi}].phase=this.textContent;save()">${h(ph.phase)}</span>
+        <span style="font-weight:400;font-size:12px;color:var(--ink-muted)" contenteditable="true" onblur="D.timeline[${pi}].dates=this.textContent;save()">${h(ph.dates)}</span>
+      </div>
+      <div class="pill-row">
+        <span class="badge bg">${done}/${ph.rows.length} <span class="t" data-en="done" data-zh="已完成"></span></span>
+        <button class="add-btn" onclick="addTlRow(${pi})" style="margin:0;padding:3px 10px;"><i class="ti ti-plus"></i></button>
+        <button class="del-btn" style="opacity:1;font-size:12px;" onclick="delPhase(${pi})" title="Delete phase"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="tl-table"><thead><tr>
+      <th style="min-width:190px"><span class="t" data-en="Task" data-zh="任务"></span></th>
+      <th><span class="t" data-en="Start" data-zh="开始"></span></th>
+      <th><span class="t" data-en="End" data-zh="结束"></span></th>
+      <th><span class="t" data-en="Status" data-zh="状态"></span></th>
+      <th><span class="t" data-en="Owner" data-zh="负责人"></span></th>
+      <th style="width:30px"></th>
+    </tr></thead><tbody id="tl-${pi}"></tbody></table></div>`);
+    body.appendChild(card);
+    const tb=document.getElementById('tl-'+pi);
+    ph.rows.forEach((row,ri)=>{
+      const tr=document.createElement('tr');
+      const scls=SC[row.status]||'bb';
+      tr.innerHTML=`
+        <td><span contenteditable="true" onblur="D.timeline[${pi}].rows[${ri}].task=this.textContent;save()">${h(row.task)}</span></td>
+        <td><span contenteditable="true" onblur="D.timeline[${pi}].rows[${ri}].start=this.textContent;save()">${h(row.start)}</span></td>
+        <td><span contenteditable="true" onblur="D.timeline[${pi}].rows[${ri}].end=this.textContent;save()">${h(row.end)}</span></td>
+        <td><select class="ssel badge ${scls}" onchange="D.timeline[${pi}].rows[${ri}].status=this.value;this.className='ssel badge '+(SC[this.value]||'bb');save()">
+          ${['Done','In Progress','Pending','Delayed'].map(s=>`<option value="${s}" ${row.status===s?'selected':''}>${T(s)}</option>`).join('')}
+        </select></td>
+        <td><span contenteditable="true" onblur="D.timeline[${pi}].rows[${ri}].owner=this.textContent;save()">${h(row.owner)}</span></td>
+        <td><button class="del-btn" onclick="D.timeline[${pi}].rows.splice(${ri},1);renderTimeline();save()"><i class="ti ti-trash"></i></button></td>`;
+      tb.appendChild(tr);
+      tr.addEventListener('mouseenter',()=>tr.querySelector('.del-btn').style.opacity='1');
+      tr.addEventListener('mouseleave',()=>tr.querySelector('.del-btn').style.opacity='0');
+    });
+  });
+  document.getElementById('tl-pend').textContent=tp+' '+T('pending');
+  document.getElementById('tl-done').textContent=td+' '+T('done');
+  applyT();
+}
+function addTlRow(pi){D.timeline[pi].rows.push({task:T('New Task'),start:'',end:'',status:'Pending',owner:''});renderTimeline();save();}
+function addPhase(){D.timeline.push({id:uid(),phase:T('New Phase'),dates:'',rows:[]});renderTimeline();save();}
+function delPhase(pi){if(confirm('Delete this phase and all its tasks?')){D.timeline.splice(pi,1);renderTimeline();save();}}
+
+// ── Storage ───────────────────────────────────────────────────────────────
+function renderStorage(){
+  const body=document.getElementById('storage-body');
+  body.innerHTML='';
+  D.storage.forEach((tbl,ti)=>{
+    const placed=tbl.rows.filter(r=>r.nw&&r.nw.trim()).length;
+    const areaDisplay=tbl.area||`<span style="color:var(--ink-muted);font-style:italic;font-weight:400;font-size:13px">${lang==='zh'?'点击命名…':'Click to name…'}</span>`;
+    const card=el('div','card',`
+    <div class="card-hdr">
+      <div class="card-title">
+        <i class="ti ti-archive" style="color:var(--accent)"></i>
+        <span contenteditable="true" onblur="D.storage[${ti}].area=this.textContent;save()">${tbl.area?h(tbl.area):areaDisplay}</span>
+      </div>
+      <div class="pill-row">
+        <span class="badge bg">${placed}/${tbl.rows.length} <span class="t" data-en="placed" data-zh="已放置"></span></span>
+        <button class="add-btn" onclick="addStorRow(${ti})" style="margin:0;padding:3px 10px;"><i class="ti ti-plus"></i> <span class="t" data-en="Add row" data-zh="添加行"></span></button>
+        <button class="del-btn" style="opacity:1;" onclick="delStorTable(${ti})" title="Delete table"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="dt" id="stor-${ti}">
+        <thead><tr>
+          <th><span class="t" data-en="Item" data-zh="物品"></span></th>
+          <th style="width:70px"><span class="t" data-en="Qty" data-zh="数量"></span></th>
+          <th><span class="t" data-en="Current Location" data-zh="当前位置"></span></th>
+          <th><span class="t" data-en="New Location" data-zh="新位置"></span></th>
+          <th style="width:32px"></th>
+        </tr></thead>
+        <tbody id="stor-rows-${ti}"></tbody>
+      </table>
+    </div>`);
+    body.appendChild(card);
+    renderStorRows(ti);
+  });
+  applyT();
+}
+function renderStorRows(ti){
+  const tbody=document.getElementById('stor-rows-'+ti);
+  if(!tbody)return;
+  tbody.innerHTML='';
+  D.storage[ti].rows.forEach((row,ri)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input class="ce" style="width:100%" value="${h(row.item)}" oninput="D.storage[${ti}].rows[${ri}].item=this.value;save()"></td>
+      <td><input class="ce" style="width:100%;text-align:center" value="${h(row.qty)}" oninput="D.storage[${ti}].rows[${ri}].qty=this.value;save()"></td>
+      <td><input class="ce" style="width:100%" value="${h(row.cur)}" oninput="D.storage[${ti}].rows[${ri}].cur=this.value;save()"></td>
+      <td><input class="ce" style="width:100%" value="${h(row.nw)}" oninput="D.storage[${ti}].rows[${ri}].nw=this.value;save()"></td>
+      <td><button class="del-btn" onclick="D.storage[${ti}].rows.splice(${ri},1);renderStorRows(${ti});renderStorage();save()"><i class="ti ti-trash"></i></button></td>`;
+    tr.addEventListener('mouseenter',()=>tr.querySelector('.del-btn').style.opacity='1');
+    tr.addEventListener('mouseleave',()=>tr.querySelector('.del-btn').style.opacity='0');
+    tbody.appendChild(tr);
+  });
+}
+function addStorRow(ti){D.storage[ti].rows.push({item:'',qty:'',cur:'',nw:''});renderStorRows(ti);renderStorage();save();}
+function addStorTable(){D.storage.push({id:uid(),area:'',rows:[]});renderStorage();save();}
+function delStorTable(ti){if(confirm('Delete this table?')){D.storage.splice(ti,1);renderStorage();save();}}
+
+// ── Shopping ─────────────────────────────────────────────────────────────
+function renderShopping(){
+  const body=document.getElementById('shopping-body');
+  body.innerHTML='';
+  let grand=0;
+  D.shopping.forEach((cat,ci)=>{
+    const catTot=cat.rows.reduce((a,r)=>{const p=parseFloat(r.price)||0,q=parseFloat(r.qty)||0;return a+p*q;},0);
+    grand+=catTot;
+    const card=el('div','card',`
+    <div class="card-hdr">
+      <div class="card-title">
+        <i class="ti ti-tag" style="color:var(--accent)"></i>
+        <span contenteditable="true" onblur="D.shopping[${ci}].cat=this.textContent;save()">${h(cat.cat)}</span>
+        <span style="font-weight:400;font-size:12px;color:var(--ink-muted)">(${cat.rows.length} <span class="t" data-en="items" data-zh="项"></span>)</span>
+      </div>
+      <div class="pill-row">
+        ${catTot>0?`<span class="badge ba">S$${catTot.toFixed(2)}</span>`:''}
+        <button class="add-btn" onclick="addShopRow(${ci})" style="margin:0;padding:3px 10px;"><i class="ti ti-plus"></i></button>
+        <button class="del-btn" style="opacity:1;" onclick="delShopCat(${ci})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="dt" id="shop-rows-${ci}">
+        <thead><tr>
+          <th><span class="t" data-en="Item" data-zh="物品"></span></th>
+          <th style="width:55px"><span class="t" data-en="Qty" data-zh="数量"></span></th>
+          <th style="width:110px"><span class="t" data-en="Unit Price (S$)" data-zh="单价 (S$)"></span></th>
+          <th style="width:100px"><span class="t" data-en="Subtotal" data-zh="小计"></span></th>
+          <th style="width:160px"><span class="t" data-en="Comments" data-zh="备注"></span></th>
+          <th style="width:32px"></th>
+        </tr></thead>
+        <tbody id="shop-tbody-${ci}"></tbody>
+      </table>
+    </div>`);
+    body.appendChild(card);
+    renderShopRows(ci);
+  });
+  if(grand>0){
+    const gt=document.createElement('div');
+    gt.style.cssText='text-align:right;font-size:14px;font-weight:600;padding:.5rem 0;';
+    gt.innerHTML=`<span class="t" data-en="Grand Total" data-zh="合计"></span>: S$${grand.toFixed(2)}`;
+    body.appendChild(gt);
+  }
+  applyT();
+}
+function renderShopRows(ci){
+  const tbody=document.getElementById('shop-tbody-'+ci);
+  if(!tbody)return;
+  tbody.innerHTML='';
+  D.shopping[ci].rows.forEach((row,ri)=>{
+    const sub=(parseFloat(row.price)||0)*(parseFloat(row.qty)||0);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input class="ce" style="width:100%" value="${h(row.name)}" oninput="D.shopping[${ci}].rows[${ri}].name=this.value;save()"></td>
+      <td><input class="ce" style="width:100%;text-align:center" value="${h(row.qty)}" oninput="D.shopping[${ci}].rows[${ri}].qty=this.value;renderShopRows(${ci});renderShopping();save()"></td>
+      <td><input class="ce" type="number" style="width:100%" value="${h(row.price)}" placeholder="0" oninput="D.shopping[${ci}].rows[${ri}].price=this.value;renderShopRows(${ci});renderShopping();save()"></td>
+      <td style="font-size:13px;font-weight:${sub>0?500:400};color:${sub>0?'var(--green)':'var(--ink-muted)'}">${sub>0?'S$'+sub.toFixed(2):'—'}</td>
+      <td><input class="ce" style="width:100%" value="${h(row.paid||row.note||'')}" oninput="D.shopping[${ci}].rows[${ri}].paid=this.value;save()"></td>
+      <td><button class="del-btn" onclick="D.shopping[${ci}].rows.splice(${ri},1);renderShopRows(${ci});renderShopping();save()"><i class="ti ti-trash"></i></button></td>`;
+    tr.addEventListener('mouseenter',()=>tr.querySelector('.del-btn').style.opacity='1');
+    tr.addEventListener('mouseleave',()=>tr.querySelector('.del-btn').style.opacity='0');
+    tbody.appendChild(tr);
+  });
+}
+function addShopRow(ci){D.shopping[ci].rows.push({name:'',qty:'1',price:'',paid:'',note:''});renderShopRows(ci);renderShopping();save();}
+function addShopCat(){D.shopping.push({id:uid(),cat:T('New Category'),rows:[]});renderShopping();save();}
+function delShopCat(ci){if(confirm('Delete this category?')){D.shopping.splice(ci,1);renderShopping();save();}}
+
+// ── Comparisons ───────────────────────────────────────────────────────────
+function renderCompare(){
+  const body=document.getElementById('compare-body');
+  body.innerHTML='';
+  D.compare.forEach((tbl,ti)=>{
+    const card=el('div','card',`
+    <div class="card-hdr">
+      <div class="card-title">
+        <i class="ti ti-arrows-diff" style="color:var(--purple)"></i>
+        <span contenteditable="true" onblur="D.compare[${ti}].title=this.textContent;save()">${h(tbl.title)}</span>
+      </div>
+      <div class="pill-row">
+        <button class="add-btn" style="margin:0;padding:3px 10px;font-size:11px;" onclick="addCmpCol(${ti})"><i class="ti ti-column-insert-right"></i> <span class="t" data-en="Add column" data-zh="添加列"></span></button>
+        <button class="add-btn" style="margin:0;padding:3px 10px;font-size:11px;" onclick="addCmpRow(${ti})"><i class="ti ti-row-insert-bottom"></i> <span class="t" data-en="Add row" data-zh="添加行"></span></button>
+        ${tbl.hlCol!=null
+          ?`<button class="add-btn" style="margin:0;padding:3px 10px;font-size:11px;" onclick="D.compare[${ti}].hlCol=null;renderCmp(${ti});save()"><i class="ti ti-star-off"></i> <span class="t" data-en="Remove highlight" data-zh="取消标记"></span></button>`
+          :`<button class="add-btn" style="margin:0;padding:3px 10px;font-size:11px;" onclick="pickHL(${ti})"><i class="ti ti-star"></i> <span class="t" data-en="Highlight best column" data-zh="标记最优列"></span></button>`
+        }
+        <button class="del-btn" style="opacity:1;" onclick="delCmpTable(${ti})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div style="overflow-x:auto" id="cmp-wrap-${ti}"></div>`);
+    body.appendChild(card);
+    renderCmp(ti);
+  });
+  applyT();
+}
+function renderCmp(ti){
+  const wrap=document.getElementById('cmp-wrap-'+ti);
+  if(!wrap)return;
+  const tbl=D.compare[ti];
+  let html='<table class="cmp-table"><thead><tr>';
+  tbl.cols.forEach((col,ci)=>{
+    const hl=tbl.hlCol===ci;
+    html+=`<th class="${hl?'cmp-hl':''}">
+      <span contenteditable="true" onblur="D.compare[${ti}].cols[${ci}]=this.textContent;save()">${h(col)}</span>
+      <button style="position:absolute;right:2px;top:2px;border:none;background:none;cursor:pointer;color:var(--ink-muted);font-size:10px;opacity:0;transition:.15s;" class="cdelb" onclick="delCmpCol(${ti},${ci})"><i class="ti ti-x"></i></button>
+    </th>`;
+  });
+  html+='<th style="width:28px;border-color:transparent;background:transparent;"></th></tr></thead><tbody>';
+  tbl.rows.forEach((row,ri)=>{
+    html+=`<tr>`;
+    tbl.cols.forEach((_,ci)=>{
+      const hl=tbl.hlCol===ci;
+      html+=`<td class="${hl?'cmp-hl':''}"><span contenteditable="true" onblur="D.compare[${ti}].rows[${ri}][${ci}]=this.textContent;save()">${h(row[ci]||'')}</span></td>`;
+    });
+    html+=`<td style="padding:0;border-color:transparent;"><button class="del-btn" style="opacity:0;" onclick="D.compare[${ti}].rows.splice(${ri},1);renderCmp(${ti});save()"><i class="ti ti-trash"></i></button></td></tr>`;
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('th').forEach(th=>{
+    const b=th.querySelector('.cdelb');
+    if(b){th.addEventListener('mouseenter',()=>b.style.opacity='1');th.addEventListener('mouseleave',()=>b.style.opacity='0');}
+  });
+  wrap.querySelectorAll('tbody tr').forEach(tr=>{
+    const b=tr.querySelector('.del-btn');
+    if(b){tr.addEventListener('mouseenter',()=>b.style.opacity='1');tr.addEventListener('mouseleave',()=>b.style.opacity='0');}
+  });
+}
+function addCmpCol(ti){D.compare[ti].cols.push(T('New Column')||'New Column');D.compare[ti].rows.forEach(r=>r.push(''));renderCmp(ti);save();}
+function delCmpCol(ti,ci){D.compare[ti].cols.splice(ci,1);D.compare[ti].rows.forEach(r=>r.splice(ci,1));if(D.compare[ti].hlCol===ci)D.compare[ti].hlCol=null;else if(D.compare[ti].hlCol>ci)D.compare[ti].hlCol--;renderCmp(ti);save();}
+function addCmpRow(ti){D.compare[ti].rows.push(Array(D.compare[ti].cols.length).fill(''));renderCmp(ti);save();}
+function addCmpTable(){D.compare.push({id:uid(),title:T('New Table'),hlCol:null,cols:[T('Feature'),T('Option 1'),T('Option 2'),T('Notes')],rows:[['','','',''],['','','','']]});renderCompare();save();}
+function delCmpTable(ti){if(confirm('Delete this table?')){D.compare.splice(ti,1);renderCompare();save();}}
+function pickHL(ti){
+  const cols=D.compare[ti].cols;
+  const ans=prompt(T('Which column to highlight as best?')+'\n'+cols.map((c,i)=>i+': '+c).join('\n'));
+  const idx=parseInt(ans);
+  if(!isNaN(idx)&&idx>=0&&idx<cols.length){D.compare[ti].hlCol=idx;renderCmp(ti);save();}
+}
+
+// ── Google Sheets ─────────────────────────────────────────────────────────
+const SCRIPT=`// Google Apps Script — Extensions > Apps Script
+// Deploy: Web App | Execute as: Me | Access: Anyone
+
+const SHEET='RenoData';
+
+function doGet(){
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  const sh=ss.getSheetByName(SHEET);
+  if(!sh)return ContentService.createTextOutput('{}').setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(sh.getRange('A1').getValue()).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e){
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  let sh=ss.getSheetByName(SHEET)||ss.insertSheet(SHEET);
+  sh.getRange('A1').setValue(e.postData.contents);
+  // Also write a readable copy to B1:Z50 if desired
+  return ContentService.createTextOutput('ok');
+}`;
+function openModal(){
+  document.getElementById('script-code').textContent=SCRIPT;
+  document.getElementById('sheet-url-inp').value=D.sheetsUrl||'';
+  document.getElementById('sheets-modal').style.display='flex';
+  applyT();
+}
+function closeModal(){document.getElementById('sheets-modal').style.display='none';}
+function copyScript(){navigator.clipboard.writeText(SCRIPT).then(()=>notice('Copied!'));}
+function saveSheetUrl(){
+  const url=document.getElementById('sheet-url-inp').value.trim();
+  D.sheetsUrl=url;
+  save();
+  if(url){
+    document.getElementById('sync-label').textContent=lang==='zh'?'已连接 ✓':'Connected ✓';
+    pushSheets();
+  }
+  closeModal();
+}
+async function pushSheets(){
+  if(!D.sheetsUrl)return;
+  try{
+    await fetch(D.sheetsUrl,{method:'POST',body:JSON.stringify(D),mode:'no-cors'});
+    const now=new Date().toLocaleTimeString();
+    document.getElementById('sync-status').textContent=(lang==='zh'?'最后同步: ':'Last synced: ')+now;
+  }catch(e){
+    document.getElementById('sync-status').textContent=lang==='zh'?'同步失败 – 本地工作中':'Sync failed – working offline';
+  }
+}
+async function pullSheets(){
+  if(!D.sheetsUrl)return;
+  try{
+    const r=await fetch(D.sheetsUrl+'?t='+Date.now());
+    const txt=await r.text();
+    const p=JSON.parse(txt);
+    if(p&&p.timeline){D=p;localStorage.setItem('renov4',JSON.stringify(D));renderAll();}
+  }catch(e){}
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function el(tag,cls,html){const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e;}
+function renderAll(){renderTimeline();renderStorage();renderShopping();renderCompare();applyT();}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+ld();
+lang=D.lang||'en';
+document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim()===(lang==='en'?'EN':'中文')));
+renderAll();
+if(D.sheetsUrl){
+  document.getElementById('sync-label').textContent=lang==='zh'?'已连接 ✓':'Connected ✓';
+  pullSheets();
+}
+</script>
+</body>
+</html>
